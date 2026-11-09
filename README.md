@@ -12,7 +12,7 @@ Finds the nearest BART station by straight-line distance using Wi-Fi positioning
 - API key is stored locally in the Git-ignored `.google-geolocation-key` file.
 - Station coordinates come from [BART’s official GTFS feed](https://www.bart.gov/schedules/developers/gtfs), saved in `bart_stations.json`.
 
-Wi-Fi lookup and OLED writes have succeeded. The latest station image still needs visual confirmation. Small framebuffer transfers resolve the observed OLED write error.
+The standalone OLED test is visually confirmed. With the PIR connected to 5 V, hardware testing detected motion, fetched walking/driving routes, and successfully sent BART information to the OLED. Visual confirmation of the motion-triggered image and sleep behavior remains pending. Small framebuffer transfers resolve the observed OLED write error.
 
 ## Run
 
@@ -38,7 +38,7 @@ A standard HC-SR501 provides 3.3 V logic on OUT; verify the actual board before 
 
 The screen starts off. After warm-up, motion wakes it and loads BART routes. It sleeps 30 seconds after the PIR output last goes high; the sensor's own hold time adds to this. Repeated motion reuses the displayed info for five minutes before another API update. Failed requests show an error and allow retry after 60 seconds. No automatic startup is configured. Stop with Ctrl+C. Do not run other OLED scripts concurrently.
 
-**Human validation required:** wire the sensor, then check detection with `.venv/bin/python motion_bart.py --sensor-only` (no API calls), stop it, and run the full motion display. Confirm wake, BART info, and sleep. Adjust `--idle-seconds`, `--refresh-seconds`, or `--sf-only` as needed.
+For breadboard connections, see [breadboard.md](breadboard.md). To check detection separately, run `.venv/bin/python motion_bart.py --sensor-only` (no API calls), stop it, and run the full motion display. Confirm wake, BART info, and sleep. Adjust `--idle-seconds`, `--refresh-seconds`, or `--sf-only` as needed.
 
 ### Manual update
 
