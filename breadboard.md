@@ -117,6 +117,40 @@ Use a different hole on the same rail for each wire. Keep rail connections withi
 
 ## Run and check
 
+### Added WS2811 LED string (50 pixels)
+
+The LED string uses its own **5 V / 5 A external supply**. Keep that supply's positive wire separate from the Pi and both breadboard positive rails. Carry LED supply current directly through suitable power leads, not the breadboard or Pi header. Verify `5V`, `GND`, and `DIN` labels on the actual string; colors alone are not sufficient.
+
+```mermaid
+flowchart LR
+    MOSI["Pi pin 19 / GPIO10: SPI MOSI"] --- ROW16["a16 ↔ e16: data"]
+    ROW16 --- DATA["LED DIN at input end"]
+    PSU5["External PSU +5 V"] === LED5["LED 5V"]
+    PSUG["External PSU GND"] === LEDG["LED GND"]
+    PSUG --- RAIL["Breadboard ground rail"]
+    RAIL --- PIG["Pi ground: existing pin 6 connection"]
+```
+
+This diagram matches the reported direct-data wiring. For reliable 5 V logic, insert a **74AHCT125 or equivalent 3.3-to-5 V buffer** between e16 and DIN, powered by the external 5 V supply with common ground. Direct 3.3 V signaling may work but is not guaranteed. No external 5 V should reach a Pi GPIO. A 300–500 ohm series resistor near DIN and a suitable bulk capacitor across the LED supply follow [Adafruit's pixel wiring recommendations](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices).
+
+| From | To |
+| --- | --- |
+| External PSU +5 V | LED 5V directly |
+| External PSU GND | LED GND directly |
+| External PSU GND | Existing breadboard ground rail |
+| Pi pin 19 / GPIO10 | a16 |
+| e16 | LED DIN (through a level buffer for reliable operation) |
+
+Power off both supplies before changing wires. The input-end arrows point away from DIN into the string. This LED string uses SPI; the OLED remains on I2C and the PIR on GPIO17.
+
+```bash
+.venv/bin/python led_test.py
+```
+
+The finite test lights the first pixel red/green/blue, then all 50 red/green/blue, at 5% brightness, and sends an off frame afterward. Default data rate is 400 kHz, matching the reported string specification; use `--rate 800000` for an 800 kHz variant. The SPI clock runs eight times the LED data rate to encode each protocol bit. Use `--order GRB` if red and green are consistently swapped across all pixels. A successful SPI write does not prove the LEDs lit: visual confirmation is required.
+
+### OLED and PIR
+
 After wiring and powering the Pi, run from the project directory:
 
 ```bash

@@ -58,4 +58,16 @@ i2cdetect -y 1
 .venv/bin/python wifi_location.py
 ```
 
+## External LED string test
+
+An added 50-pixel ALITOVE WS2811 string uses SPI MOSI (physical pin 19 / GPIO10) and a separate 5 V / 5 A supply, with shared ground. Keep external +5 V isolated from Pi power rails. See [breadboard.md](breadboard.md) for wiring and level-shifting guidance.
+
+```bash
+.venv/bin/python led_test.py
+```
+
+This standalone test runs a brief red/green/blue sequence at 5% brightness and a 400 kHz LED data rate, then turns the string off. It uses Adafruit's SPI driver for Pi 5; the string is not yet integrated with PIR/BART behavior. Visual confirmation is required.
+
+SPI writes succeeded, but hardware tests showed mixed colors and flickering, so LED control is not yet reliable. See [the shared-ground diagrams](led_ground_wiring.md) for troubleshooting. If an off command leaves LEDs lit, disconnect the external LED supply.
+
 For wiring and installation details, see [PI5_SSD1306_PLAN.md](PI5_SSD1306_PLAN.md). Python dependencies are listed in `requirements-oled.txt`.
