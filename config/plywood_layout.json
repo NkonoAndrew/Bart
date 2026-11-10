@@ -1,0 +1,28 @@
+{
+  "description": "Plywood holes in user-supplied list order; this is not confirmed LED wire order. LED indices are zero-based and unassigned.",
+  "stations": [
+    {"label": "Richmond", "station_id": "RICH", "led_index": null},
+    {"label": "MacArthur", "station_id": "MCAR", "led_index": null},
+    {"label": "West Oakland", "station_id": "WOAK", "led_index": null},
+    {"label": "Embarcadero", "station_id": "EMBR", "led_index": null},
+    {"label": "24th St Mission", "station_id": "24TH", "led_index": null},
+    {"label": "Daly City", "station_id": "DALY", "led_index": null},
+    {"label": "South San Francisco", "station_id": "SSAN", "led_index": null},
+    {"label": "San Francisco International Airport", "station_id": "SFIA", "led_index": null},
+    {"label": "Millbrae", "station_id": "MLBR", "led_index": null},
+    {"label": "Lake Merritt", "station_id": "LAKE", "led_index": null},
+    {"label": "Coliseum", "station_id": "COLS", "led_index": null},
+    {"label": "Bay Fair", "station_id": "BAYF", "led_index": null},
+    {"label": "Hayward", "station_id": "HAYW", "led_index": null},
+    {"label": "Union City", "station_id": "UCTY", "led_index": null},
+    {"label": "Warm Springs / South Fremont", "station_id": "WARM", "led_index": null},
+    {"label": "Berryessa / North San Jose", "station_id": "BERY", "led_index": null},
+    {"label": "Lafayette", "station_id": "LAFY", "led_index": null},
+    {"label": "Concord", "station_id": "CONC", "led_index": null},
+    {"label": "Pittsburg Center", "station_id": "PCTR", "led_index": null},
+    {"label": "Castro Valley", "station_id": "CAST", "led_index": null},
+    {"label": "West Dublin / Pleasanton", "station_id": "WDUB", "led_index": null},
+    {"label": "Dublin / Pleasanton", "station_id": "DUBL", "led_index": null},
+    {"label": "North Berkeley", "station_id": "NBRK", "led_index": null}
+  ]
+}

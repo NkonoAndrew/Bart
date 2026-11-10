@@ -20,7 +20,7 @@ def main():
         from oled_display import OLED
         from PIL import Image, ImageDraw
     except (ImportError, RuntimeError, NotImplementedError) as error:
-        print(f"Missing dependency: {error}\nActivate .venv and install requirements-oled.txt.",
+        print(f"Missing dependency: {error}\nActivate .venv and install requirements.txt.",
               file=sys.stderr)
         return 1
     try:

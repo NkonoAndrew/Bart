@@ -7,8 +7,8 @@ from pathlib import Path
 import sys
 import textwrap
 from urllib.parse import urlencode
+from project_paths import ROOT, DATA_DIR
 
-ROOT = Path(__file__).resolve().parent
 SF_STATIONS = {"EMBR", "MONT", "POWL", "CIVC", "16TH", "24TH", "GLEN", "BALB"}
 
 
@@ -80,7 +80,7 @@ def main():
         elif args.latitude is None:
             if not args.config.exists():
                 raise ValueError("HUMAN ACTION: provide the Pi's latitude/longitude "
-                                 "or copy location.example.json to location.json and edit it.")
+                                 "or copy config/location.example.json to location.json and edit it.")
             location = json.loads(args.config.read_text())
             if location.get("latitude") is None or location.get("longitude") is None:
                 raise ValueError("HUMAN ACTION: replace null values in location.json with your latitude/longitude.")
@@ -90,7 +90,7 @@ def main():
         if not (math.isfinite(lat) and -90 <= lat <= 90 and
                 math.isfinite(lon) and -180 <= lon <= 180):
             raise ValueError("Latitude must be -90..90 and longitude -180..180.")
-        stations = json.loads((ROOT / "bart_stations.json").read_text())["stations"]
+        stations = json.loads((DATA_DIR / "stations.json").read_text())["stations"]
         if args.sf_only:
             stations = [s for s in stations if s["id"] in SF_STATIONS]
         stations.sort(key=lambda s: distance_km(lat, lon, s))

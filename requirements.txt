@@ -3,3 +3,4 @@ adafruit-circuitpython-ssd1306
 Pillow
 gpiod>=2.2.2,<3
 adafruit-circuitpython-neopixel-spi
+gtfs-realtime-bindings>=1.0,<3

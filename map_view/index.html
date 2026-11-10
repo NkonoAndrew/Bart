@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BART · The Bay in motion</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{font-family:system-ui,-apple-system,sans-serif;color:#142b3c;background:#f6f5ef;--red:#d6383e;--yellow:#edbd35;--green:#18845b;--off:#82909b}
+    *{box-sizing:border-box}body{margin:0}header{padding:22px 30px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d9dedc;gap:18px}.eyebrow{font-size:11px;font-weight:750;letter-spacing:2px;color:#647681}h1{font-size:27px;letter-spacing:-1px;margin:5px 0}header p{margin:0;font-size:13px;color:#627581}.status{text-align:right;font-size:12px;line-height:1.8}.badge{display:inline-block;background:#e0efe5;color:#166144;border-radius:20px;padding:3px 12px;font-weight:750}.badge.problem{background:#f8e2d7;color:#913f17}.shell{display:grid;grid-template-columns:340px 1fr;height:calc(100dvh - 157px);min-height:490px}aside{overflow:auto;border-right:1px solid #d9dedc;padding:22px}h2{font-size:18px;margin:0 0 4px}.caption{font-size:12px;color:#667b87;line-height:1.6}.station{width:100%;display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid #e1e4de;padding:13px 0;background:transparent;text-align:left;color:inherit;cursor:pointer}.station:hover{background:#e9eee7}.dot{height:10px;width:10px;border-radius:50%;flex-shrink:0}.station-name{font-size:13px;flex:1}.station-time{font-size:13px;font-weight:750;white-space:nowrap}.map-wrap{position:relative;min-height:490px}#map{height:100%;background:#dce7e8}.fit{position:absolute;right:16px;top:16px;z-index:500;background:#fff;border:1px solid #c7cfcc;border-radius:7px;padding:10px 14px;color:#142b3c;cursor:pointer;font-weight:650;box-shadow:0 2px 8px #142b3c19}.legend{padding:13px 30px;display:flex;align-items:center;gap:22px;font-size:12px;flex-wrap:wrap;border-top:1px solid #d9dedc}.legend span{display:flex;align-items:center;gap:7px}.legend small{margin-left:auto;color:#627581}.arrival-pin{border:0;background:transparent}.pin{min-width:48px;height:29px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:15px;background:var(--pin);color:#fff;font-weight:800;font-size:12px;box-shadow:0 2px 7px #102e4544}.pin.yellow,.pin.orange{color:#332b13}.pulse-fast{animation:breathe 1.2s ease-in-out infinite}.pulse-slow{animation:breathe 3s ease-in-out infinite}@keyframes breathe{0%,100%{opacity:1;box-shadow:0 0 0 0 #142b3c33}50%{opacity:.5;box-shadow:0 0 0 6px #142b3c08}}@media(prefers-reduced-motion:reduce){.pulse-fast,.pulse-slow{animation:none}}.station-sub{display:block;font-size:11px;font-weight:450;color:#526873;margin-top:4px}.station-copy{flex:1}.demo-control{margin-top:8px;padding:5px 10px;border:1px solid #bac9c4;border-radius:6px;background:white;color:#142b3c;cursor:pointer}.leaflet-tooltip{font-family:inherit;font-size:12px}#notice{padding:10px 30px;background:#fff1d8;font-size:13px}#notice:empty{display:none}.fallback{padding:30px;font-size:15px;line-height:1.7}
+    @media(max-width:750px){header{padding:18px;align-items:flex-start}h1{font-size:23px}.shell{display:flex;flex-direction:column-reverse;height:auto}.map-wrap{height:55dvh;min-height:370px}aside{max-height:45dvh;border-right:0;padding:18px}.legend{padding:12px 18px;gap:12px}.legend small{margin-left:0;width:100%}.status{min-width:110px}}
+  </style>
+</head>
+<body>
+  <header><div><div class="eyebrow">BAY AREA · WALL MAP PREVIEW</div><h1>The Bay in motion.</h1><p id="station-count">Your plywood stations, with the next predicted train.</p></div><div class="status"><span class="badge" id="mode">CONNECTING</span><br><span id="updated">Waiting for BART…</span><br><button class="demo-control" id="toggle-demo">Show demo</button></div></header>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <main class="shell"><aside><h2>Next at each station</h2><div class="caption">Color = train line · pulse = arrival urgency.<br>Next train across all directions · refreshes every 15 seconds</div><div id="stations"></div></aside><section class="map-wrap" aria-label="Map of BART stations"><div id="map"></div><button class="fit" id="fit">Show all stations ↗</button></section></main>
+  <footer class="legend"><span><i class="dot" style="background:#ed1c24"></i>Red Line</span><span><i class="dot" style="background:#ff9933"></i>Orange</span><span><i class="dot" style="background:#ffff33"></i>Yellow</span><span><i class="dot" style="background:#009933"></i>Green</span><span><i class="dot" style="background:#0099cc"></i>Blue</span><span>Fast pulse: &lt;5 min · Slow: 5–10 · Steady: &gt;10</span><small>Gray: line unknown or no prediction · <a href="https://www.bart.gov/schedules/developers/gtfs-realtime">BART data</a> · Software only</small></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const colors={red:'#d6383e',yellow:'#edbd35',green:'#18845b',blue:'#0079ad',orange:'#ff9933',unknown:'#82909b',off:'#82909b'};
+    const markers=new Map();let map=null,bounds=null,latest=null,lastContact=0,demo=false,timer=null,requestId=0;
+    if(window.L){
+      map=L.map('map',{zoomControl:true}).setView([37.75,-122.15],9);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+      map.on('zoomend',()=>{for(const marker of markers.values())map.getZoom()>=11?marker.openTooltip():marker.closeTooltip();});
+    }else{document.getElementById('map').innerHTML='<div class="fallback">The map library could not load. Check internet access.<br>Arrival times are still available in the station list.</div>';}
+    function duration(s){return s.minutes===null?'—':s.minutes<1?'Due':s.minutes.toFixed(1)+'m';}
+    function focus(s){if(!map)return;map.setView([s.latitude,s.longitude],12);markers.get(s.station_id)?.openTooltip();}
+    function draw(){
+      if(!latest)return;
+      document.getElementById('station-count').textContent='Your '+latest.stations.length+' plywood stations, with the next predicted train.';
+      const age=latest.updated_at?(Date.now()-Date.parse(latest.updated_at))/1000:Infinity;
+      const stale=age>45||(Date.now()-lastContact)>30000;
+      const failed=Boolean(latest.error)||stale;
+      const badge=document.getElementById('mode');badge.textContent=failed?'DATA UNAVAILABLE':latest.mode==='demo'?'DEMO · SIMULATED':'LIVE · BART';badge.className='badge'+(failed?' problem':'');
+      document.getElementById('notice').textContent=failed?(latest.error||'Updates stopped. Old arrival colors have been cleared.'):(latest.mode==='demo'?'Demonstration only: these times are synthetic.':'');
+      document.getElementById('updated').textContent=latest.updated_at?'Updated '+new Date(latest.updated_at).toLocaleTimeString():'Waiting for first update';
+      const list=document.getElementById('stations');list.replaceChildren();
+      const points=[];
+      for(const raw of latest.stations){
+        const s={...raw};if(failed){s.minutes=null;s.color='off';s.line=null;s.line_color=null;s.destination=null;s.pulse='off';}
+        const label=duration(s);const button=document.createElement('button');button.className='station';
+        const dot=document.createElement('span');dot.className='dot pulse-'+s.pulse;dot.style.background=s.line_color||colors[s.color]||colors.off;
+        const name=document.createElement('span');name.className='station-copy station-name';name.textContent=s.name;const detail=document.createElement('span');detail.className='station-sub';detail.textContent=s.minutes===null?'No current prediction':(s.line||'Line unknown')+' → '+(s.destination||'Destination unavailable')+' · '+(s.pulse==='fast'?'Under 5 min':s.pulse==='slow'?'5–10 min':'Over 10 min');name.append(detail);
+        const value=document.createElement('span');value.className='station-time';value.textContent=s.minutes===null?'Unavailable':label;
+        button.append(dot,name,value);button.onclick=()=>focus(s);list.append(button);
+        if(!map)continue;
+        points.push([s.latitude,s.longitude]);
+        const icon=L.divIcon({className:'arrival-pin',html:'<div class="pin '+s.color+' pulse-'+s.pulse+'" style="--pin:'+(s.line_color||colors[s.color]||colors.off)+'">'+label+'</div>',iconSize:[48,29],iconAnchor:[24,14]});
+        let marker=markers.get(s.station_id);
+        if(!marker){marker=L.marker([s.latitude,s.longitude],{icon,title:s.name,keyboard:true}).addTo(map);markers.set(s.station_id,marker);}
+        else marker.setIcon(icon);
+        const tooltip=document.createElement('span');tooltip.textContent=s.name+' · '+(s.line||'Line unknown')+' → '+(s.destination||'Destination unavailable')+' · '+(s.minutes===null?'No current prediction':s.minutes<1?'Due now':s.minutes.toFixed(1)+' min');
+        if(marker.getTooltip())marker.setTooltipContent(tooltip);else marker.bindTooltip(tooltip,{permanent:false,direction:'top',offset:[0,-12]});
+        if(map.getZoom()>=11)marker.openTooltip();
+      }
+      if(map&&!bounds&&points.length){bounds=L.latLngBounds(points);map.fitBounds(bounds,{padding:[40,40]});}
+    }
+    document.getElementById('fit').onclick=()=>{if(map&&bounds)map.fitBounds(bounds,{padding:[40,40]});};
+    async function refresh(){
+      clearTimeout(timer);const id=++requestId;
+      try{const response=await fetch(demo?'/api/demo':'/api/stations',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error('Map server unavailable');const incoming=await response.json();if(id!==requestId)return;latest=incoming;lastContact=Date.now();draw();}
+      catch(error){if(id!==requestId)return;document.getElementById('notice').textContent='Cannot reach the map server. Retrying…';if(latest){lastContact=0;draw();}}
+      finally{if(id===requestId)timer=setTimeout(refresh,15000);}
+    }
+    document.getElementById('toggle-demo').onclick=()=>{demo=!demo;document.getElementById('toggle-demo').textContent=demo?'Show live':'Show demo';refresh();};
+    refresh();setInterval(draw,5000);
+  </script>
+</body>
+</html>

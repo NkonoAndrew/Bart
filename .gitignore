@@ -2,3 +2,5 @@
 __pycache__/
 location.json
 .google-geolocation-key
+.idea/
+.runtime/
